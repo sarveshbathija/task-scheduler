@@ -6,9 +6,10 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 
 | Task | Schedule | Days | What it does |
 |------|----------|------|-------------|
-| `clear_blue_watchlist` | 1:00 AM | Sun–Thu | Clears TradingView blue (InvestorsLive) watchlist and tracker |
-| `clear_ah_watchlist` | 12:55 PM | Mon–Fri | Clears TradingView orange (after hours) watchlist and tracker |
-| `clear_pm_watchlist` | 11:00 PM | Sun–Thu | Clears TradingView green (pre-market) watchlist and tracker |
+| `clear_blue_watchlist` | 12:10 AM | Mon–Fri | Clears blue watchlist + tracker via tradingview-service API (moved from 12:01 → 12:10 to avoid colliding with `backup_stocks` which straddles midnight) |
+| `clear_ah_watchlist` | 12:55 PM | Mon–Fri | Clears orange watchlist + tracker via tradingview-service API |
+| `clear_pm_watchlist` | 11:00 PM | Sun–Thu | Clears green watchlist + tracker via tradingview-service API |
+| `clear_red_watchlist` | 11:00 PM | Sun–Thu | Clears red (key levels mentioned) watchlist + tracker via tradingview-service API |
 | `rotate_today_watchlist` | 11:59 PM | Mon–Fri | Rotates Today's top 15 tickers to day-of-week watchlist |
 | `backup_teslamate` | 2:00 AM | Daily | pg_dump TeslaMate PostgreSQL → Google Drive |
 | `backup_stocks` | 11:59 PM | Daily | mysqldump stocks MySQL → Google Drive |
