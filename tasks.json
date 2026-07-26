@@ -1,11 +1,12 @@
 [
     {
         "name": "clear_blue_watchlist",
-        "description": "Clears the TradingView blue (InvestorsLive) watchlist and tracker at 12:10am PST Mon-Fri via tradingview-service API. Moved from 12:01 to 12:10 because backup_stocks straddles midnight (~3 min) and was blocking the earlier slot",
+        "description": "Clears the TradingView blue (InvestorsLive) watchlist and tracker at 12:10am PST Mon-Fri via tradingview-service API. Moved from 12:01 to 12:10 because backup_stocks straddles midnight (~3 min) and was blocking the earlier slot. Uses curl -f so an HTTP error exits non-zero instead of being recorded as success.",
         "schedule": "10 0 * * 1-5",
         "type": "command",
         "command": [
             "curl",
+            "-f",
             "-s",
             "-X",
             "DELETE",
@@ -15,11 +16,12 @@
     },
     {
         "name": "clear_ah_watchlist",
-        "description": "Clears the TradingView orange (after hours) watchlist and tracker at 12:55pm PST Mon-Fri via API",
+        "description": "Clears the TradingView orange (after hours) watchlist and tracker at 12:55pm PST Mon-Fri via API. Uses curl -f so an HTTP error exits non-zero instead of being recorded as success.",
         "schedule": "55 12 * * 1-5",
         "type": "command",
         "command": [
             "curl",
+            "-f",
             "-s",
             "-X",
             "DELETE",
@@ -29,11 +31,12 @@
     },
     {
         "name": "clear_pm_watchlist",
-        "description": "Clears the TradingView green (pre-market) watchlist and tracker at 11pm PST daily via API",
+        "description": "Clears the TradingView green (pre-market) watchlist and tracker at 11pm PST daily via API. Uses curl -f so an HTTP error exits non-zero instead of being recorded as success.",
         "schedule": "0 23 * * 0-4",
         "type": "command",
         "command": [
             "curl",
+            "-f",
             "-s",
             "-X",
             "DELETE",
@@ -43,11 +46,12 @@
     },
     {
         "name": "clear_red_watchlist",
-        "description": "Clears the TradingView red (key levels mentioned) watchlist and tracker at 11pm PST Sun-Thu via API",
+        "description": "Clears the TradingView red (key levels mentioned) watchlist and tracker at 11pm PST Sun-Thu via API. Uses curl -f so an HTTP error exits non-zero instead of being recorded as success.",
         "schedule": "0 23 * * 0-4",
         "type": "command",
         "command": [
             "curl",
+            "-f",
             "-s",
             "-X",
             "DELETE",
@@ -65,6 +69,17 @@
             "/app/scripts/scripts/rotate_today_watchlist.py"
         ],
         "timeout": 120
+    },
+    {
+        "name": "refresh_exchange_map",
+        "description": "Refreshes config/us_stock_exchanges.json from the NASDAQ Trader FTP at 4:30am PT Mon-Fri. The upstream file updates daily; when the local map goes stale, newly listed tickers are silently dropped by the ticker parser (this is how SPCX was missed until a manual restart).",
+        "schedule": "30 4 * * 1-5",
+        "type": "command",
+        "command": [
+            "python3",
+            "/app/scripts/scripts/refresh_exchange_map.py"
+        ],
+        "timeout": 300
     },
     {
         "name": "backup_teslamate",

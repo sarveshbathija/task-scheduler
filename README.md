@@ -11,10 +11,14 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 | `clear_pm_watchlist` | 11:00 PM | Sun–Thu | Clears green watchlist + tracker via tradingview-service API |
 | `clear_red_watchlist` | 11:00 PM | Sun–Thu | Clears red (key levels mentioned) watchlist + tracker via tradingview-service API |
 | `rotate_today_watchlist` | 11:59 PM | Mon–Fri | Rotates Today's top 15 tickers to day-of-week watchlist |
+| `refresh_exchange_map` | 4:30 AM | Mon–Fri | Refreshes `us_stock_exchanges.json` from NASDAQ FTP so newly listed tickers aren't silently dropped |
 | `backup_teslamate` | 2:00 AM | Daily | pg_dump TeslaMate PostgreSQL → Google Drive |
 | `backup_stocks` | 11:59 PM | Daily | mysqldump stocks MySQL → Google Drive |
 
 All times are Pacific (America/Los_Angeles).
+
+Watchlist tasks use `curl -f` so an HTTP error exits non-zero and is recorded as a
+failure — without it a 500 from tradingview-service was logged as success.
 
 ## Quick Start
 
