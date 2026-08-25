@@ -1,5 +1,9 @@
 # Task Scheduler
 
+> **Wiki rule:** any task added/changed/removed here must also update the
+> stocks wiki — `stocks/docs/wiki/04-automation.md` (served at `/v3/wiki`).
+> The wiki lives in the stocks repo; make the edit as a small stocks PR.
+
 A standalone, config-driven task scheduler that runs scheduled jobs using cron expressions. Runs as its own Docker Compose service.
 
 ## Tasks
