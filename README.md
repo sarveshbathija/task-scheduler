@@ -7,8 +7,8 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 | Task | Schedule | Days | What it does |
 |------|----------|------|-------------|
 | `clear_il_watchlist` | 12:10 AM | Mon–Fri | Clears the **IL named** watchlist + tracker via tradingview-service API (`?list=il`). Was `clear_blue_watchlist` until 2026-08-24 — IL mentions moved off the blue *color* list because TradingView keeps one color per symbol, so a ticker appended to red/green/orange was silently evicted from blue. Kept at 12:10 (not 12:01) to avoid colliding with `backup_stocks`, which straddles midnight |
-| `clear_ah_watchlist` | 12:55 PM | Mon–Fri | Clears orange watchlist + tracker via tradingview-service API |
-| `clear_pm_watchlist` | 11:00 PM | Sun–Thu | Clears green watchlist + tracker via tradingview-service API |
+| `clear_ah_watchlist` | 12:55 PM | Mon–Fri | Clears the **AH named** watchlist (after hours) + tracker via tradingview-service API (`?list=ah`). Moved off the orange *color* list 2026-08-25 |
+| `clear_pm_watchlist` | 11:00 PM | Sun–Thu | Clears the **PRE named** watchlist (pre-market) + tracker via tradingview-service API (`?list=pre`). Moved off the green *color* list 2026-08-25 |
 | `clear_il_pl_watchlist` | 11:00 PM | Sun–Thu | Clears the **IL-PL named** watchlist (InvestorsLive key levels) + tracker via tradingview-service API (`?list=il-pl`). Was `clear_red_watchlist` until 2026-08-24 — moved off the red *color* list because TradingView keeps one color per symbol, so red and green/orange kept evicting each other |
 | `rotate_today_watchlist` | 11:59 PM | Mon–Fri | Rotates Today's top 15 tickers to day-of-week watchlist |
 | `refresh_exchange_map` | 4:30 AM | Mon–Fri | Refreshes `us_stock_exchanges.json` from NASDAQ FTP so newly listed tickers aren't silently dropped |
