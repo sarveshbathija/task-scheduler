@@ -18,8 +18,13 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 | `refresh_exchange_map` | 4:30 AM | Mon–Fri | Refreshes `us_stock_exchanges.json` from NASDAQ FTP so newly listed tickers aren't silently dropped |
 | `backup_teslamate` | 2:00 AM | Daily | pg_dump TeslaMate PostgreSQL → Google Drive |
 | `backup_stocks` | 11:59 PM | Daily | mysqldump stocks MySQL → Google Drive |
+| `tandem_authors` | 7:40 AM, 6:40 PM (+ up to 5 min random delay) | Daily | Posts anything new GodFather or ChrisL published on Tandem Trader to their own Slack channels (#godfather, #chrisl). Runs `stocks/backendv2/scripts/watchlists/tandem_authors.py` from the `/app/watchlists` mount; reads Tandem through the signed-in `tandem` profile in `~/scraper` (`host.docker.internal:8795`) and posts through slack-notifier (`host.docker.internal:4073`). Deliberately sparse so the account isn't flagged: two runs a day, at most 3 posts opened per person. Writes its own log to `watchlists/tandem_authors.log`, because this scheduler keeps only stderr when a run fails |
 
 All times are Pacific (America/Los_Angeles).
+
+Tasks run **one at a time**: while one runs, a task due in that minute is skipped, not queued. Keep a long
+task's timeout short of the next task's slot (for example, `tandem_authors` at 6:40 PM has a 900s timeout so it
+always ends before Nate's 7:00 PM scan check).
 
 Watchlist tasks use `curl -f` so an HTTP error exits non-zero and is recorded as a
 failure — without it a 500 from tradingview-service was logged as success.
@@ -109,6 +114,7 @@ The container includes:
 |-------|---------|
 | `tasks.json` | Task config (read-only, edit without rebuild) |
 | `/app/scripts` | mcp-chat-server scripts |
+| `/app/watchlists` | `stocks/backendv2/scripts/watchlists` (tandem_authors.py, its seen-posts state and log) |
 | `/var/log` | Scheduler logs |
 | `credentials.json` | Google Drive OAuth credentials |
 | `teslamate_token.json` | TeslaMate Google Drive token |
@@ -136,7 +142,8 @@ python3 -m pytest test_scheduler.py -v
 1. Edit `tasks.json` — add a new task entry
 2. Restart: `docker compose restart task-scheduler`
 
-No rebuild needed since `tasks.json` is mounted as a volume.
+No rebuild needed since `tasks.json` is mounted as a volume. A new **volume** in `docker-compose.yml` needs
+`docker compose up -d` instead, because a restart keeps the old mounts.
 
 ## Backup Script
 
