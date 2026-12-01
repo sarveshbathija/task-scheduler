@@ -8,6 +8,7 @@ services:
     volumes:
       - ./tasks.json:/app/tasks.json:ro
       - /home/sarvesh/stocks/mcp-chat-server:/app/scripts:rw
+      - /home/sarvesh/stocks/backendv2/scripts/watchlists:/app/watchlists:rw
       - ./logs:/var/log:rw
       - /home/sarvesh/teslamate/backup/credentials.json:/app/credentials/credentials.json:ro
       - /home/sarvesh/teslamate/backup/token.json:/app/credentials/teslamate_token.json

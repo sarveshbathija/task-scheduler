@@ -106,5 +106,23 @@
             "stocks"
         ],
         "timeout": 7200
+    },
+    {
+        "name": "tandem_authors",
+        "description": "Posts anything new GodFather or ChrisL published on Tandem Trader (articles, trade plans, videos, livestreams) to their own Slack channels, #godfather and #chrisl, at 7:40am and 6:40pm PT daily. Script: stocks/backendv2/scripts/watchlists/tandem_authors.py, mounted at /app/watchlists. Reads Tandem through the signed-in scraper profile 'tandem' (host.docker.internal:8795) and posts via slack-notifier (host.docker.internal:4073). Deliberately sparse so the account is never flagged for scraping: two runs a day, a random start delay of up to 5 min, at most 3 posts opened per person. This scheduler runs tasks one at a time, so the 900s timeout keeps the 6:40pm run clear of Nate's 7:00pm scan check. Its own log: watchlists/tandem_authors.log (this scheduler keeps a failed run's stderr only).",
+        "schedule": "40 7,18 * * *",
+        "type": "command",
+        "command": [
+            "env",
+            "TANDEM_API=http://host.docker.internal:8795",
+            "SLACK_NOTIFIER_URL=http://host.docker.internal:4073",
+            "python3",
+            "/app/watchlists/tandem_authors.py",
+            "--jitter",
+            "300",
+            "--log",
+            "/app/watchlists/tandem_authors.log"
+        ],
+        "timeout": 900
     }
 ]
