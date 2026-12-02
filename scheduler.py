@@ -16,6 +16,10 @@ Supports two task types:
   1. "command" (default) - runs a subprocess
   2. "http" - makes an HTTP request to a URL
 
+"quiet": true logs a command task only when it fails. For every-minute
+polls, which would otherwise add three log lines a minute to a log that is
+never rotated.
+
 Config format (tasks.json):
 [
     {
@@ -262,7 +266,9 @@ def run_task(task):
     Returns:
         Return code (0 for success).
     """
-    logger.info(f"[{task['name']}] Executing: {' '.join(task['command'])}")
+    quiet = task.get("quiet", False)
+    if not quiet:
+        logger.info(f"[{task['name']}] Executing: {' '.join(task['command'])}")
 
     try:
         result = subprocess.run(
@@ -273,6 +279,8 @@ def run_task(task):
         )
 
         if result.returncode == 0:
+            if quiet:
+                return 0
             logger.info(f"[{task['name']}] Completed successfully")
             if result.stdout:
                 for line in result.stdout.strip().split('\n'):
@@ -385,7 +393,8 @@ def main():
 
             for task in tasks:
                 if should_task_run(task, now, last_runs):
-                    logger.info(f"Triggering '{task['name']}' at {now.strftime('%Y-%m-%d %H:%M:%S %Z')}")
+                    if not task.get("quiet"):
+                        logger.info(f"Triggering '{task['name']}' at {now.strftime('%Y-%m-%d %H:%M:%S %Z')}")
 
                     task_type = task.get("type", "command")
                     if task_type == "http":

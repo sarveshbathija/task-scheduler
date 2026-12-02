@@ -20,12 +20,18 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 | `backup_stocks` | 11:59 PM | Daily | mysqldump stocks MySQL → Google Drive |
 | `tandem_authors` | 7:40 AM, 6:40 PM (+ up to 5 min random delay) | Daily | Posts anything new GodFather or ChrisL published on Tandem Trader to their own Slack channels (#godfather, #chrisl). Runs `stocks/backendv2/scripts/watchlists/tandem_authors.py` from the `/app/watchlists` mount; reads Tandem through the signed-in `tandem` profile in `~/scraper` (`host.docker.internal:8795`) and posts through slack-notifier (`host.docker.internal:4073`). Deliberately sparse so the account isn't flagged: two runs a day, at most 3 posts opened per person. Writes its own log to `watchlists/tandem_authors.log`, because this scheduler keeps only stderr when a run fails |
 | `nate_alert_expiry` | 5:20 AM | Daily | Retires the TradingView alerts made from Nate's nightly scan once they are 3 months old (`POST host.docker.internal:3900/nate-scan/expire`). TradingView refuses a fixed expiry past ~2 months, so those alerts are open-ended and the 3-month date lives in `mcp-chat-server/trackers/nate_scan_registry.json`. Deletes only still-armed ones; fired ones are just marked. The same sweep runs at the start of every scan, so this is the backstop for weeks with no scan |
+| `nate_triggered_check` | Every minute, 1:00 AM–4:59 PM | Mon–Fri | `POST host.docker.internal:3900/nate-scan/triggered/check`. Reads TradingView's alert list. When one of Nate's scan alerts has fired, it stops that ticker's other armed Nate alerts (one alert per ticker, the user's pick) and adds the ticker to the **Nate Triggered** watchlist. It is `quiet` (logged only on failure) because it runs about 960 times a day. `-m 25` stops a hung TradingView call from holding the scheduler into the next minute |
+| `nate_triggered_check_5min` | Every 5 min | Daily | The same check around the clock, for the overnight session and weekends: 4 of the first 5 Nate alerts fired overnight. On weekdays it overlaps the every-minute check, and a second check in the same minute finds nothing new |
+| `nate_triggered_clear` | 12:55 AM | Mon–Fri | Starts the **Nate Triggered** list over for the coming trading day, just before pre-market (the user's pick). Tickers that fired after 5 PM the trading day before stay on, because overnight hits are for the coming day. The service skips market holidays, so Friday's list stays up through the weekend. It is listed after the checks so the 12:55 check runs first |
 
 All times are Pacific (America/Los_Angeles).
 
 Tasks run **one at a time**: while one runs, a task due in that minute is skipped, not queued. Keep a long
 task's timeout short of the next task's slot (for example, `tandem_authors` at 6:40 PM has a 900s timeout so it
 always ends before Nate's 7:00 PM scan check).
+
+`"quiet": true` on a command task logs it only when it fails. Use it for
+every-minute polls: otherwise each run adds three lines to a log that is never rotated.
 
 Watchlist tasks use `curl -f` so an HTTP error exits non-zero and is recorded as a
 failure — without it a 500 from tradingview-service was logged as success.
