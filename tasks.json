@@ -124,5 +124,20 @@
             "/app/watchlists/tandem_authors.log"
         ],
         "timeout": 900
+    },
+    {
+        "name": "nate_alert_expiry",
+        "description": "Retires the TradingView alerts made from Nate's nightly scan once they are 3 months old, at 5:20am PST daily, via tradingview-service POST /nate-scan/expire. TradingView refuses a fixed expiry past ~2 months, so those alerts are created open-ended and the 3-month date lives in mcp-chat-server/trackers/nate_scan_registry.json. Only still-armed alerts are deleted; fired ones are just marked. The same sweep also runs at the start of every scan, so this is the backstop for weeks with no scan. Clear of backup_teslamate (2:00, up to 2h) and refresh_exchange_map (4:30). curl -f so an HTTP error exits non-zero.",
+        "schedule": "20 5 * * *",
+        "type": "command",
+        "command": [
+            "curl",
+            "-f",
+            "-s",
+            "-X",
+            "POST",
+            "http://host.docker.internal:3900/nate-scan/expire"
+        ],
+        "timeout": 120
     }
 ]
