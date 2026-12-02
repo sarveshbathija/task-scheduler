@@ -291,6 +291,23 @@ class TestRunTask:
         assert result == 1
 
     @patch('scheduler.subprocess.run')
+    def test_quiet_task_logs_nothing_when_it_succeeds(self, mock_run, sample_task, caplog):
+        mock_run.return_value = MagicMock(returncode=0, stdout="{\"ok\":true}\n", stderr="")
+        with caplog.at_level("INFO"):
+            assert run_task({**sample_task, "quiet": True}) == 0
+        assert caplog.records == []
+
+    @patch('scheduler.subprocess.run')
+    def test_quiet_task_still_logs_a_failure(self, mock_run, sample_task, caplog):
+        mock_run.return_value = MagicMock(returncode=22, stdout="", stderr="curl: (22) 500\n")
+        with caplog.at_level("INFO"):
+            assert run_task({**sample_task, "quiet": True}) == 22
+        text = caplog.text
+        assert "Failed with exit code 22" in text
+        assert "curl: (22) 500" in text
+        assert "Executing" not in text
+
+    @patch('scheduler.subprocess.run')
     def test_timeout_handling(self, mock_run, sample_task):
         mock_run.side_effect = subprocess.TimeoutExpired(cmd="echo", timeout=10)
         result = run_task(sample_task)

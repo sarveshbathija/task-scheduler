@@ -139,5 +139,62 @@
             "http://host.docker.internal:3900/nate-scan/expire"
         ],
         "timeout": 120
+    },
+    {
+        "name": "nate_triggered_check",
+        "description": "Every minute 1:00am-4:59pm PST on weekdays (pre-market through after-hours): tradingview-service POST /nate-scan/triggered/check reads TradingView's alert list. When one of the Nate-scan alerts has fired, it stops that ticker's other armed Nate alerts (user: one alert per ticker) and adds the ticker to the 'Nate Triggered' watchlist. Quiet: logged only on failure, since it runs ~960 times a day. -m 25 keeps a hung TradingView call from holding the scheduler past the next minute.",
+        "schedule": "* 1-16 * * 1-5",
+        "type": "command",
+        "quiet": true,
+        "command": [
+            "curl",
+            "-f",
+            "-s",
+            "-o",
+            "/dev/null",
+            "-m",
+            "25",
+            "-X",
+            "POST",
+            "http://host.docker.internal:3900/nate-scan/triggered/check"
+        ],
+        "timeout": 30
+    },
+    {
+        "name": "nate_triggered_check_5min",
+        "description": "Same check every 5 minutes around the clock, for the overnight session and weekends (4 of the first 5 Nate alerts fired overnight). Overlaps nate_triggered_check on weekdays; a second check in the same minute finds nothing new. Quiet like it.",
+        "schedule": "*/5 * * * *",
+        "type": "command",
+        "quiet": true,
+        "command": [
+            "curl",
+            "-f",
+            "-s",
+            "-o",
+            "/dev/null",
+            "-m",
+            "25",
+            "-X",
+            "POST",
+            "http://host.docker.internal:3900/nate-scan/triggered/check"
+        ],
+        "timeout": 30
+    },
+    {
+        "name": "nate_triggered_clear",
+        "description": "12:55am PST Mon-Fri, just before pre-market (user's pick): starts the 'Nate Triggered' TradingView watchlist over for the coming trading day, keeping tickers that fired after 5pm PST the trading day before (overnight hits are for the coming day). The service skips market holidays. Listed after the checks so the 12:55 check runs first.",
+        "schedule": "55 0 * * 1-5",
+        "type": "command",
+        "command": [
+            "curl",
+            "-f",
+            "-s",
+            "-m",
+            "60",
+            "-X",
+            "POST",
+            "http://host.docker.internal:3900/nate-scan/triggered/clear"
+        ],
+        "timeout": 90
     }
 ]
