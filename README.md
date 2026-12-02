@@ -19,6 +19,7 @@ A standalone, config-driven task scheduler that runs scheduled jobs using cron e
 | `backup_teslamate` | 2:00 AM | Daily | pg_dump TeslaMate PostgreSQL → Google Drive |
 | `backup_stocks` | 11:59 PM | Daily | mysqldump stocks MySQL → Google Drive |
 | `tandem_authors` | 7:40 AM, 6:40 PM (+ up to 5 min random delay) | Daily | Posts anything new GodFather or ChrisL published on Tandem Trader to their own Slack channels (#godfather, #chrisl). Runs `stocks/backendv2/scripts/watchlists/tandem_authors.py` from the `/app/watchlists` mount; reads Tandem through the signed-in `tandem` profile in `~/scraper` (`host.docker.internal:8795`) and posts through slack-notifier (`host.docker.internal:4073`). Deliberately sparse so the account isn't flagged: two runs a day, at most 3 posts opened per person. Writes its own log to `watchlists/tandem_authors.log`, because this scheduler keeps only stderr when a run fails |
+| `nate_alert_expiry` | 5:20 AM | Daily | Retires the TradingView alerts made from Nate's nightly scan once they are 3 months old (`POST host.docker.internal:3900/nate-scan/expire`). TradingView refuses a fixed expiry past ~2 months, so those alerts are open-ended and the 3-month date lives in `mcp-chat-server/trackers/nate_scan_registry.json`. Deletes only still-armed ones; fired ones are just marked. The same sweep runs at the start of every scan, so this is the backstop for weeks with no scan |
 
 All times are Pacific (America/Los_Angeles).
 
