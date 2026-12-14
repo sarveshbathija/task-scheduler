@@ -196,5 +196,22 @@
             "http://host.docker.internal:3900/nate-scan/triggered/clear"
         ],
         "timeout": 90
+    },
+    {
+        "name": "das_archive_trades",
+        "description": "4:59pm PST Mon-Fri, just before after-hours ends (user's pick, 2026-12-14): saves the day's DAS Trader executions to stocks/mcp-chat-server/trackers/das_trades/<date>.json + .csv and hides that day's fill markers on TradingView. A day with no trades writes nothing (holidays are no-ops). Any saved day can be redrawn with POST /das/days/<date>/visibility {visible:true}.",
+        "schedule": "59 16 * * 1-5",
+        "type": "command",
+        "command": [
+            "curl",
+            "-f",
+            "-s",
+            "-m",
+            "120",
+            "-X",
+            "POST",
+            "http://host.docker.internal:3900/das/archive"
+        ],
+        "timeout": 150
     }
 ]
