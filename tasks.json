@@ -199,7 +199,7 @@
     },
     {
         "name": "das_archive_trades",
-        "description": "4:59pm PST Mon-Fri, just before after-hours ends (user's pick, 2026-12-14): saves the day's DAS Trader executions to stocks/mcp-chat-server/trackers/das_trades/<date>.json + .csv and hides that day's fill markers on TradingView. A day with no trades writes nothing (holidays are no-ops). Any saved day can be redrawn with POST /das/days/<date>/visibility {visible:true}.",
+        "description": "4:59pm PST Mon-Fri, just before after-hours ends (user's pick, 2026-12-14): saves the day's DAS Trader executions to stocks/mcp-chat-server/trackers/das_trades/<date>.json + .csv and hides that day's fill markers on TradingView. A day with no trades writes nothing (holidays are no-ops). Any saved day can be redrawn with POST /das/days/<date>/visibility {visible:true}. alertIfDown=1: if DAS is not connected at that moment, the stocks Telegram bot messages the user (added 2026-12-14 at their request).",
         "schedule": "59 16 * * 1-5",
         "type": "command",
         "command": [
@@ -210,7 +210,7 @@
             "120",
             "-X",
             "POST",
-            "http://host.docker.internal:3900/das/archive"
+            "http://host.docker.internal:3900/das/archive?alertIfDown=1"
         ],
         "timeout": 150
     }
